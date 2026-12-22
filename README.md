@@ -1,4 +1,4 @@
-<a href="https://steekam.me"><img src="./departures.svg" width="100%" alt="Departures board. Your product, boarding. Field notes, on time. The CV, on time. The trailhead, gone hiking. Movie night, delayed. All flights depart from steekam.me."></a>
+<a href="https://steekam.me"><img src="./departures.svg" width="100%" alt="Departures board. First launch, available. React Native, available. AI you trust, available. Code rescue, available. The trailhead, gone hiking. This is your captain, Stephen Wanyee, speaking. Treat yo' self. Ship it."></a>
 
 ### I build products that hold up, and fix the ones that don't.
 

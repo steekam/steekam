@@ -2,21 +2,20 @@
 // Run: node scripts/build-board.mjs
 import { readFile, writeFile } from 'node:fs/promises';
 
-const FEED = 'https://steekam.me/feed.xml';
 const root = new URL('..', import.meta.url);
 
 const rows = [
-  { time: '09:00', dest: 'YOUR PRODUCT', gate: '/WORK', status: 'BOARDING', tone: 'go', blink: true },
-  { time: '10:30', dest: 'FIELD NOTES', gate: 'HOME', status: 'ON TIME', tone: 'plain', feed: true },
-  { time: '13:45', dest: 'THE CV', gate: 'PDF', status: 'ON TIME', tone: 'plain' },
+  { time: '09:00', dest: 'FIRST LAUNCH', gate: 'WEB', status: 'AVAILABLE', tone: 'go', blink: true },
+  { time: '10:30', dest: 'REACT NATIVE', gate: 'APP', status: 'AVAILABLE', tone: 'go' },
+  { time: '12:15', dest: 'AI YOU TRUST', gate: 'API', status: 'AVAILABLE', tone: 'go' },
+  { time: '14:00', dest: 'CODE RESCUE', gate: 'ANY', status: 'AVAILABLE', tone: 'go' },
   { time: 'SAT', dest: 'THE TRAILHEAD', gate: 'OUT', status: 'GONE HIKING', tone: 'away' },
-  { time: 'FRI', dest: 'MOVIE NIGHT', gate: 'SOFA', status: 'DELAYED', tone: 'late' },
 ];
 const columns = [
   { key: 'time', label: 'Time', chars: 5 },
   { key: 'dest', label: 'Destination', chars: 13 },
   { key: 'gate', label: 'Gate', chars: 5 },
-  { key: 'status', label: 'Remarks', chars: 11 },
+  { key: 'status', label: 'Status', chars: 11 },
 ];
 const tones = { plain: '#f2ede2', go: '#5fe08f', away: '#82c8ff', late: '#ffb02e' };
 
@@ -24,23 +23,6 @@ const PAD = 34, CW = 23, CH = 38, GAP = 3, COL_GAP = 20, ROW_H = CH + 12;
 const TOP = 112, FLIPS = 6, STEP = 0.075;
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const H = TOP + rows.length * ROW_H + 66;
-
-async function latestPost() {
-  try {
-    const xml = await (await fetch(FEED)).text();
-    const date = xml.match(/<item>[\s\S]*?<pubDate>([^<]+)<\/pubDate>/)?.[1];
-    return date ? new Date(date) : null;
-  } catch {
-    return null;
-  }
-}
-
-const published = await latestPost();
-if (published && Date.now() - published.getTime() < 14 * 864e5) {
-  const row = rows.find((r) => r.feed);
-  row.status = `NEW ${published.getUTCDate()} ${published.toLocaleString('en', { month: 'short', timeZone: 'UTC' }).toUpperCase()}`;
-  row.tone = 'go';
-}
 
 const font = async (file) => (await readFile(new URL(`fonts/${file}`, root))).toString('base64');
 const [flapFont, labelFont] = await Promise.all([font('flap.woff'), font('label.woff')]);
@@ -122,8 +104,8 @@ ${columns.map((col, c) => `<text class="lb" x="${colX[c]}" y="${TOP - 14}" font-
 ${cells}
 </g>
 <rect x="${PAD}" y="${H - 50}" width="${W - PAD * 2}" height="1" fill="#26262a"/>
-<text class="lb" x="${PAD}" y="${H - 22}" font-size="21" fill="#c9c5bb">Stephen Wanyee<tspan fill="#7d7b75">  ·  Product engineer</tspan></text>
-<text class="lb" x="${W - PAD}" y="${H - 22}" font-size="21" fill="#7d7b75" style="text-anchor:end">All flights depart from <tspan fill="#ffcf3f">steekam.me</tspan></text>
+<text class="lb" x="${PAD}" y="${H - 22}" font-size="21" fill="#7d7b75">This is your captain, <tspan fill="#c9c5bb">Stephen Wanyee</tspan>, speaking</text>
+<text class="lb" x="${W - PAD}" y="${H - 22}" font-size="21" fill="#7d7b75" style="text-anchor:end">Treat yo' self. <tspan fill="#ffcf3f">Ship it.</tspan></text>
 </svg>
 `;
 
@@ -131,8 +113,8 @@ ${cells}
 }
 
 function describe() {
-  const dest = (s) => (s.charAt(0) + s.slice(1).toLowerCase()).replace(/\bcv\b/, 'CV');
-  return `Departures board. ${rows.map((r) => `${dest(r.dest)}, ${r.status.toLowerCase()}`).join('. ')}. All flights depart from steekam.me.`;
+  const dest = (s) => (s.charAt(0) + s.slice(1).toLowerCase()).replace(/^ai\b/i, 'AI').replace(/native/, 'Native');
+  return `Departures board. ${rows.map((r) => `${dest(r.dest)}, ${r.status.toLowerCase()}`).join('. ')}. This is your captain, Stephen Wanyee, speaking. Treat yo' self. Ship it.`;
 }
 
 const svg = build();
@@ -141,5 +123,4 @@ console.log(`departures.svg: ${(svg.length / 1024).toFixed(0)} KB`);
 const readme = new URL('README.md', root);
 const text = await readFile(readme, 'utf8');
 await writeFile(readme, text.replace(/(<img src="\.\/departures\.svg"[^>]*alt=")[^"]*"/, `$1${describe()}"`));
-console.log(`Field notes: ${rows[1].status}`);
 console.log(describe());
